@@ -60,6 +60,30 @@ const IMAGE_PRESETS: SamplePreset[] = [
     alt: 'Luminous soft pink peonies glowing against a dark studio backdrop',
     mediaType: 'image',
   },
+  {
+    label: 'Coastal',
+    url: '/assets/aistudio/image_cdb1a476.png',
+    alt: 'Sunlit coastal balcony portrait overlooking rooftops and the sea',
+    mediaType: 'image',
+  },
+  {
+    label: 'Lantern',
+    url: '/assets/aistudio/image_b9381f52.png',
+    alt: 'Moody low-angle indoor portrait lit beneath a white paper lantern lamp',
+    mediaType: 'image',
+  },
+  {
+    label: 'Courtyard',
+    url: '/assets/aistudio/image_7df62dff.png',
+    alt: 'Portrait in a black shirt and sunglasses along a palm-lined stone courtyard',
+    mediaType: 'image',
+  },
+  {
+    label: 'Kurta',
+    url: '/assets/aistudio/image_fbb62b8d.png',
+    alt: 'Full-length indoor portrait in an embroidered black kurta and black wide-leg trousers',
+    mediaType: 'image',
+  },
 ];
 
 const REEL_PRESETS: SamplePreset[] = [

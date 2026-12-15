@@ -110,28 +110,101 @@ function getFreshSampleStories(): Story[] {
   }));
 }
 
+const REMOVED_SAMPLE_UIDS = new Set(['demo_arjun']);
+const REMOVED_SAMPLE_POST_IDS = new Set([
+  'post_arjun_balcony',
+  'post_arjun_garden_walk',
+  'post_arjun_kurta_evening',
+  'post_arjun_lantern_shadow',
+]);
+const REMOVED_SAMPLE_COMMENT_IDS = new Set(['c_19', 'c_20', 'c_21', 'c_22']);
+const REMOVED_SAMPLE_STORY_IDS = new Set(['story_arjun_1']);
+
 function loadDemoState(): DemoPersistedState {
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<DemoPersistedState>;
       if (Array.isArray(parsed.users) && Array.isArray(parsed.posts)) {
+        const filteredParsedUsers = parsed.users.filter(
+          (u) => !REMOVED_SAMPLE_UIDS.has(u.uid)
+        );
+        const existingUserIds = new Set(filteredParsedUsers.map((u) => u.uid));
+        const mergedUsers = [
+          ...filteredParsedUsers,
+          ...DEMO_USERS.filter((u) => !existingUserIds.has(u.uid)),
+        ];
+
+        const filteredParsedPosts = parsed.posts.filter(
+          (p) => !REMOVED_SAMPLE_UIDS.has(p.authorId) && !REMOVED_SAMPLE_POST_IDS.has(p.id)
+        );
+        const existingPostIds = new Set(filteredParsedPosts.map((p) => p.id));
+        const mergedPosts = [
+          ...filteredParsedPosts,
+          ...DEMO_POSTS.filter((p) => !existingPostIds.has(p.id)),
+        ].sort((a, b) => b.createdAt - a.createdAt);
+
+        const parsedComments = (parsed.comments || DEMO_COMMENTS).filter(
+          (c) =>
+            !REMOVED_SAMPLE_UIDS.has(c.authorId) &&
+            !REMOVED_SAMPLE_POST_IDS.has(c.postId) &&
+            !REMOVED_SAMPLE_COMMENT_IDS.has(c.id)
+        );
+        const existingCommentIds = new Set(parsedComments.map((c) => c.id));
+        const mergedComments = [
+          ...parsedComments,
+          ...DEMO_COMMENTS.filter((c) => !existingCommentIds.has(c.id)),
+        ];
+
+        const freshStories = getFreshSampleStories();
+        const parsedStories = (parsed.stories || freshStories).filter(
+          (s) =>
+            s.expiresAt > Date.now() &&
+            !REMOVED_SAMPLE_UIDS.has(s.authorId) &&
+            !REMOVED_SAMPLE_STORY_IDS.has(s.id)
+        );
+        const existingStoryIds = new Set(parsedStories.map((s) => s.id));
+        const mergedStories = [
+          ...parsedStories,
+          ...freshStories.filter((s) => !existingStoryIds.has(s.id)),
+        ];
+
+        const currentUid = REMOVED_SAMPLE_UIDS.has(parsed.currentUid || '')
+          ? DEMO_CURRENT_UID
+          : parsed.currentUid || DEMO_CURRENT_UID;
+
         return {
-          currentUid: parsed.currentUid || DEMO_CURRENT_UID,
-          users: parsed.users,
-          posts: parsed.posts,
-          comments: parsed.comments || DEMO_COMMENTS,
-          likedPostIds: parsed.likedPostIds || ['post_hydrangea_palette'],
-          savedPostIds: parsed.savedPostIds || ['post_hydrangea_palette'],
-          followingIds: parsed.followingIds || DEMO_FOLLOWING_IDS,
-          stories: (parsed.stories || getFreshSampleStories()).filter(
-            (s) => s.expiresAt > Date.now()
+          currentUid,
+          users: mergedUsers,
+          posts: mergedPosts,
+          comments: mergedComments,
+          likedPostIds: (parsed.likedPostIds || ['post_hydrangea_palette']).filter(
+            (id) => !REMOVED_SAMPLE_POST_IDS.has(id)
           ),
-          seenStoryIds: parsed.seenStoryIds || [],
-          conversations: parsed.conversations || DEMO_CONVERSATIONS,
-          messages: parsed.messages || DEMO_MESSAGES,
-          notifications: parsed.notifications || DEMO_NOTIFICATIONS,
-          blockedUserIds: parsed.blockedUserIds || [],
+          savedPostIds: (parsed.savedPostIds || ['post_hydrangea_palette']).filter(
+            (id) => !REMOVED_SAMPLE_POST_IDS.has(id)
+          ),
+          followingIds: (parsed.followingIds || DEMO_FOLLOWING_IDS).filter(
+            (uid) => !REMOVED_SAMPLE_UIDS.has(uid)
+          ),
+          stories: mergedStories,
+          seenStoryIds: (parsed.seenStoryIds || []).filter(
+            (id) => !REMOVED_SAMPLE_STORY_IDS.has(id)
+          ),
+          conversations: (parsed.conversations || DEMO_CONVERSATIONS).filter(
+            (conv) => !conv.participants.some((uid) => REMOVED_SAMPLE_UIDS.has(uid))
+          ),
+          messages: (parsed.messages || DEMO_MESSAGES).filter(
+            (m) => !REMOVED_SAMPLE_UIDS.has(m.senderId)
+          ),
+          notifications: (parsed.notifications || DEMO_NOTIFICATIONS).filter(
+            (n) =>
+              !REMOVED_SAMPLE_UIDS.has(n.actorId) &&
+              !(n.postId && REMOVED_SAMPLE_POST_IDS.has(n.postId))
+          ),
+          blockedUserIds: (parsed.blockedUserIds || []).filter(
+            (uid) => !REMOVED_SAMPLE_UIDS.has(uid)
+          ),
           reports: parsed.reports || [],
           chatThemes: parsed.chatThemes || {},
         };
@@ -211,16 +284,36 @@ function loadFbLocalOverlay(uid: string): FbLocalOverlayState {
       const parsed = JSON.parse(raw) as Partial<FbLocalOverlayState>;
       const base = defaultFbLocalOverlay(uid);
       return {
-        sampleLikedPostIds: parsed.sampleLikedPostIds || base.sampleLikedPostIds,
-        sampleComments: parsed.sampleComments || base.sampleComments,
-        sampleFollowingIds: parsed.sampleFollowingIds || base.sampleFollowingIds,
-        savedPostIds: parsed.savedPostIds || base.savedPostIds,
-        seenStoryIds: parsed.seenStoryIds || base.seenStoryIds,
+        sampleLikedPostIds: (parsed.sampleLikedPostIds || base.sampleLikedPostIds).filter(
+          (id) => !REMOVED_SAMPLE_POST_IDS.has(id)
+        ),
+        sampleComments: (parsed.sampleComments || base.sampleComments).filter(
+          (c) => !REMOVED_SAMPLE_POST_IDS.has(c.postId)
+        ),
+        sampleFollowingIds: (parsed.sampleFollowingIds || base.sampleFollowingIds).filter(
+          (id) => !REMOVED_SAMPLE_UIDS.has(id)
+        ),
+        savedPostIds: (parsed.savedPostIds || base.savedPostIds).filter(
+          (id) => !REMOVED_SAMPLE_POST_IDS.has(id)
+        ),
+        seenStoryIds: (parsed.seenStoryIds || base.seenStoryIds).filter(
+          (id) => !REMOVED_SAMPLE_STORY_IDS.has(id)
+        ),
         localStories: (parsed.localStories || []).filter((s) => s.expiresAt > Date.now()),
-        conversations: parsed.conversations || base.conversations,
-        messages: parsed.messages || base.messages,
-        notifications: parsed.notifications || base.notifications,
-        blockedUserIds: parsed.blockedUserIds || base.blockedUserIds,
+        conversations: (parsed.conversations || base.conversations).filter(
+          (conv) => !conv.participants.some((pid) => REMOVED_SAMPLE_UIDS.has(pid))
+        ),
+        messages: (parsed.messages || base.messages).filter(
+          (m) => !REMOVED_SAMPLE_UIDS.has(m.senderId)
+        ),
+        notifications: (parsed.notifications || base.notifications).filter(
+          (n) =>
+            !REMOVED_SAMPLE_UIDS.has(n.actorId) &&
+            !(n.postId && REMOVED_SAMPLE_POST_IDS.has(n.postId))
+        ),
+        blockedUserIds: (parsed.blockedUserIds || base.blockedUserIds).filter(
+          (id) => !REMOVED_SAMPLE_UIDS.has(id)
+        ),
         reports: parsed.reports || base.reports,
         chatThemes: parsed.chatThemes || {},
       };

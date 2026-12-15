@@ -17,6 +17,10 @@ const AVATAR_PRESETS = [
   '/assets/aistudio/image_55aee536.png',
   '/assets/aistudio/image_066b26fa.png',
   '/assets/aistudio/image_297e992c.png',
+  '/assets/aistudio/image_cdb1a476.png',
+  '/assets/aistudio/image_b9381f52.png',
+  '/assets/aistudio/image_7df62dff.png',
+  '/assets/aistudio/image_fbb62b8d.png',
 ];
 
 export const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) => {

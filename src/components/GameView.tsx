@@ -40,6 +40,10 @@ const GALLERY_CARDS: CardArt[] = [
   { key: 'peonies', label: 'Peonies', src: '/assets/aistudio/image_6a8cb40f.png' },
   { key: 'winkcat', label: 'Studio Cat', src: '/assets/aistudio/image_251618e5.png' },
   { key: 'meadow', label: 'Meadow Swan', src: '/assets/aistudio/image_26bbeac6.png' },
+  { key: 'coastal', label: 'Coastal', src: '/assets/aistudio/image_cdb1a476.png' },
+  { key: 'lantern', label: 'Lantern', src: '/assets/aistudio/image_b9381f52.png' },
+  { key: 'courtyard', label: 'Courtyard', src: '/assets/aistudio/image_7df62dff.png' },
+  { key: 'kurta', label: 'Kurta', src: '/assets/aistudio/image_fbb62b8d.png' },
 ];
 
 const DIFFICULTIES: Record<
